@@ -7,12 +7,34 @@ public class Log {
     public static final String LOG_TYPE_SYSTEM = "log_type_system";
 
     private static MyLogger sLogger = new SystemLogger();
+    // Debug and info messages go to the system log (see setDebugEnabled)
+    private static boolean sIsDebugEnabled = true;
+
+    /**
+     * Disable debug and info messages in the system log (e.g. in the release build).<br/>
+     * The message isn't even formatted then. The file log keeps all the messages.
+     */
+    public static void setDebugEnabled(boolean enabled) {
+        sIsDebugEnabled = enabled;
+    }
+
+    private static boolean isDebugSkipped() {
+        return !sIsDebugEnabled && sLogger instanceof SystemLogger;
+    }
 
     public static void d(String tag, Object msg, Object... formatArgs) {
+        if (isDebugSkipped()) {
+            return;
+        }
+
         sLogger.d(tag, formatMsg(msg, formatArgs));
     }
 
     public static void i(String tag, Object msg, Object... formatArgs) {
+        if (isDebugSkipped()) {
+            return;
+        }
+
         sLogger.i(tag, formatMsg(msg, formatArgs));
     }
 
@@ -25,6 +47,10 @@ public class Log {
     }
 
     public static void i(String tag, Object msg, Throwable ex) {
+        if (isDebugSkipped()) {
+            return;
+        }
+
         i(tag, msg + " " + ex.getMessage());
     }
 
@@ -35,6 +61,10 @@ public class Log {
     }
 
     public static void d(String tag, Object msg, Throwable ex) {
+        if (isDebugSkipped()) {
+            return;
+        }
+
         d(tag, msg + " " + ex.getMessage());
     }
 
